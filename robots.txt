@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kuznecoffdesign.github.io/kuznecoff-next/sitemap.xml
