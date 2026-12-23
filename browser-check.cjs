@@ -37,7 +37,7 @@ const server=http.createServer(async(req,res)=>{
       if(enhanced){
         for(const key of ['maps','site','vk','site','maps']){
           await page.locator('[data-story-step="'+key+'"]').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-innerHeight*.20,behavior:'instant'}));
-          await page.waitForFunction(k=>document.querySelector('.story-frame.is-current')?.dataset.storyVisual===k,key);
+          await page.locator('.story-frame.is-current[data-story-visual="'+key+'"]').waitFor({state:'visible'});
           assert.equal(await page.locator('.story-frame.is-current').count(),1);
           const img=page.locator('.story-frame.is-current img');assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true);
           const pos=await page.locator('.story-sticky').evaluate(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,vh:innerHeight}));
