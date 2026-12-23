@@ -1,0 +1,3 @@
+const result=document.querySelector('#result'),base=result.textContent;
+document.addEventListener('change',()=>result.textContent=[base,...Array.from(document.querySelectorAll('input:checked'),x=>x.value)].join(' · '));
+document.querySelector('button').onclick=()=>{const a=document.createElement('a');a.download='plan.txt';a.href=URL.createObjectURL(new Blob([document.title+'\n'+result.innerText+'\n'+document.querySelector('.brief div:last-child p').innerText],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}

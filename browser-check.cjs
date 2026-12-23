@@ -83,6 +83,15 @@ const server=http.createServer(async(req,res)=>{
       assert.equal(await page.locator('h1.case-name-long').evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getClientRects().length}),1,'Long case title must not break');
       assert.deepEqual(errors,[],'JS errors at '+options.viewport.width);
       console.log('PASS '+options.viewport.width+'x'+options.viewport.height+' '+(enhanced?'scroll story (both directions)':options.javaScriptEnabled===false?'no JavaScript':'static story')+': all 3 audit points, all scenes, original images, no horizontal overflow');
+      for(const slug of ['detail','vysota','window-service']){
+        await page.goto('http://127.0.0.1:'+server.address().port+'/work/'+slug+'/demo.html');
+        await page.evaluate(()=>document.fonts.ready);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('.scene').offsetHeight>100&&document.querySelector('.obj').offsetHeight>50),slug+' layout '+options.viewport.width);
+        if(options.javaScriptEnabled!==false){
+          const item=page.locator('input').first();await item.check();
+          assert.ok((await page.locator('#result').innerText()).includes(await item.inputValue()));
+        }
+      }
       await ctx.close();
     }
   }finally{if(browser)await browser.close();server.close();}

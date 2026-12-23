@@ -23,7 +23,7 @@ for(const file of pages){
     refs++;
   }
 }
-assert.equal(pages.length,14);
+assert.equal(pages.length,17);
 const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
 assert.equal((sitemap.match(/<loc>/g)||[]).length,13);
 console.log('PASS '+pages.length+' HTML pages, '+refs+' internal links and assets, 13 sitemap URLs');
