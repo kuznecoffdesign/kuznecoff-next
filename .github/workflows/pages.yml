@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p _preview
           cp -r index.html privacy.html robots.txt sitemap.xml .nojekyll assets work services _preview/
+          node mirror-cases.cjs _preview
           find _preview -name index.html -exec sed -i 's|</head>|<meta name="robots" content="noindex,follow"></head>|' {} +
       - uses: actions/upload-pages-artifact@v3
         with:

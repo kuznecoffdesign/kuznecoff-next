@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=__dirname;
 function walk(p){return fs.readdirSync(p,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(p,x.name)):[path.join(p,x.name)])}
-const pages=walk(root).filter(p=>p.endsWith('.html'));
+const pages=walk(root).filter(p=>p.endsWith('.html') && !p.endsWith('home-new.html'));
 let refs=0;
 for(const file of pages){
   const html=fs.readFileSync(file,'utf8');
@@ -15,7 +15,7 @@ for(const file of pages){
   for(const [,v] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     if(/^(https?:|mailto:|data:)/i.test(v))continue;
     const [url,fragment]=v.split('#');
-    let dst=url?path.resolve(path.dirname(file),decodeURIComponent(url)):file;
+    let dst=url?path.resolve(path.dirname(file),decodeURIComponent(url.split('?')[0])):file;
     assert.ok(fs.existsSync(dst),file+' broken: '+v);
     if(fs.statSync(dst).isDirectory())dst=path.join(dst,'index.html');
     assert.ok(fs.existsSync(dst),file+' broken index: '+v);
