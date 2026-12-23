@@ -12,7 +12,7 @@ function typeHTML(source){
     .replace(new RegExp('(?<![\\p{L}\\p{N}])('+shortWords+')[ \\t]+(?=<(?:em|strong|b|i|span|a)\\b[^>]*>[«„“(\\p{L}\\p{N}])','giu'),'$1\u00a0');
 }
 function run(root=__dirname){
- const visit=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){if(entry.name.startsWith('.')||entry.name.startsWith('_')||entry.name==='node_modules')continue;const full=path.join(dir,entry.name);if(entry.isDirectory())visit(full);else if(entry.name.endsWith('.html')){const old=fs.readFileSync(full,'utf8'), next=typeHTML(old).replace(/(assets\/(?:style\.css|main\.js))\?v=\d+/g,'$1?v=5');if(old!==next)fs.writeFileSync(full,next);}}};visit(root);
+ const visit=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){if(entry.name.startsWith('.')||entry.name.startsWith('_')||entry.name==='node_modules')continue;const full=path.join(dir,entry.name);if(entry.isDirectory())visit(full);else if(entry.name.endsWith('.html')){const old=fs.readFileSync(full,'utf8'), next=typeHTML(old).replace(/(assets\/(?:style\.css|main\.js))\?v=\d+/g,'$1?v=6');if(old!==next)fs.writeFileSync(full,next);}}};visit(root);
 }
 if(require.main===module)run();
 module.exports={typeHTML,run};

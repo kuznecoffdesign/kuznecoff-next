@@ -92,6 +92,31 @@
     window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',layout,{passive:true});
     media.addEventListener?.('change',layout);document.fonts?.ready.then(layout);layout();
   }
+
+  // A direct contact shortcut only when the main contact buttons are out of view.
+  const mobileAction=document.querySelector('.mobile-action');
+  if(mobileAction){
+    const hero=document.querySelector('.hero-actions');
+    const contacts=[...document.querySelectorAll('main .tagged-action .button[href^="https://t.me/"]')];
+    const mq=matchMedia('(max-width:820px)');
+    let frame=0;
+    const sync=()=>{
+      frame=0;
+      const h=hero.getBoundingClientRect();
+      const visible=contacts.some(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight-10&&r.bottom>64;});
+      const show=mq.matches&&h.bottom<64&&!visible&&!nav?.classList.contains('open');
+      mobileAction.hidden=!show;
+    };
+    const plan=()=>{if(!frame)frame=requestAnimationFrame(sync)};
+    const layout=()=>{document.body.classList.toggle('mobile-action-ready',mq.matches);plan()};
+    window.addEventListener('scroll',plan,{passive:true});
+    window.addEventListener('resize',layout,{passive:true});
+    menu?.addEventListener('click',plan);
+    nav?.addEventListener('click',plan);
+    document.addEventListener('keydown',plan);
+    mq.addEventListener?.('change',layout);
+    layout();
+  }
   const cost=document.getElementById('calc-cost'),profit=document.getElementById('calc-profit'),result=document.getElementById('calc-result'),unit=document.getElementById('calc-unit'),explain=document.getElementById('calc-explain');
   if(cost&&profit&&result&&unit&&explain){const fmt=new Intl.NumberFormat('ru-RU');const buttons=[...document.querySelectorAll('[data-cost]')];function update(){const c=cost.valueAsNumber,p=profit.valueAsNumber;buttons.forEach(b=>{const active=Number(b.dataset.cost)===c;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});if(!(c>0&&p>0&&Number.isFinite(c)&&Number.isFinite(p))){result.textContent='—';unit.textContent='Введите положительные суммы';explain.textContent='Укажите стоимость проекта и прибыль с заказа.';return;}const n=Math.ceil(c/p);result.textContent=fmt.format(n);unit.textContent=n%100>=11&&n%100<=14?'дополнительных заказов':n%10===1?'дополнительный заказ':n%10>=2&&n%10<=4?'дополнительных заказа':'дополнительных заказов';explain.textContent=`${fmt.format(c)} ₽ ÷ ${fmt.format(p)} ₽, округление вверх`;}
     cost.addEventListener('input',update);profit.addEventListener('input',update);buttons.forEach(b=>b.addEventListener('click',()=>{cost.value=b.dataset.cost;update();}));update();}

@@ -31,6 +31,15 @@ const server=http.createServer(async(req,res)=>{
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
       assert.equal(overflow,false,'Horizontal overflow at '+options.viewport.width);
       assert.equal(await page.locator('.audit-summary li:visible').count(),3,'All audit points should be visible');
+      assert.equal(await page.locator('.early-price-grid a:visible').count(),4,'Early price links');
+      assert.equal(await page.locator('.case-preview img').count(),5,'Real work previews');
+      for(const img of await page.locator('.case-preview img').all()){await img.scrollIntoViewIfNeeded();assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true)}
+      if(options.viewport.width<=820&&options.javaScriptEnabled!==false){
+        await page.locator('#value').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY,behavior:'instant'}));
+        await page.locator('.mobile-action').waitFor({state:'visible'});
+        await page.locator('#audit .tagged-action').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-innerHeight/2,behavior:'instant'}));
+        await page.locator('.mobile-action').waitFor({state:'hidden'});
+      }
       const audit=page.locator('.audit-screen img');await audit.scrollIntoViewIfNeeded();assert.equal(await audit.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true);
       assert.equal(await page.locator('.story-copy:visible').count(),3);
       assert.equal(await page.locator('.story-enhanced').count(),enhanced?1:0);
@@ -69,6 +78,9 @@ const server=http.createServer(async(req,res)=>{
         await page.locator('[data-filter="all"]').click();assert.equal(await page.locator('[data-categories]:visible').count(),8);
         await page.locator('#calc-profit').fill('15000');assert.equal(await page.locator('#calc-result').textContent(),'1');
       }
+      await page.goto('http://127.0.0.1:'+server.address().port+'/work/profmech/',{waitUntil:'domcontentloaded'});
+      await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.locator('h1.case-name-long').evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getClientRects().length}),1,'Long case title must not break');
       assert.deepEqual(errors,[],'JS errors at '+options.viewport.width);
       console.log('PASS '+options.viewport.width+'x'+options.viewport.height+' '+(enhanced?'scroll story (both directions)':options.javaScriptEnabled===false?'no JavaScript':'static story')+': all 3 audit points, all scenes, original images, no horizontal overflow');
       await ctx.close();
