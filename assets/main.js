@@ -62,7 +62,38 @@
     };
     media.addEventListener?.('change',configure);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});configure();
   }
+  // A finite scroll-driven rail, not a carousel: five steps, all visible in DOM order.
+  const runway=document.querySelector('[data-process-runway]');
+  if(runway){
+    const sticky=runway.querySelector('.process-sticky'), viewport=runway.querySelector('.process-window'), rail=runway.querySelector('.process-rail');
+    const fill=runway.querySelector('.process-progress-line i'), count=runway.querySelector('.process-progress-count'), items=[...rail.children];
+    const media=matchMedia('(min-width: 940px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+    let active=false, distance=0, travel=0, frame=0, top=0, last=-1;
+    const draw=()=>{
+      frame=0;if(!active)return;
+      const bounds=runway.getBoundingClientRect();
+      if(bounds.bottom<0||bounds.top>innerHeight)return;
+      const p=Math.max(0,Math.min(1,(top-bounds.top-45)/Math.max(1,travel)));
+      rail.style.transform='translate3d('+(-distance*p).toFixed(2)+'px,0,0)';
+      fill.style.transform='scaleX('+p.toFixed(4)+')';
+      const i=Math.round(p*(items.length-1));
+      if(i!==last){count.textContent=String(i+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');last=i;}
+    };
+    const schedule=()=>{if(active&&!frame)frame=requestAnimationFrame(draw)};
+    const layout=()=>{
+      active=media.matches;runway.classList.toggle('is-enhanced',active);
+      if(!active){runway.style.height='';rail.style.transform='';fill.style.transform='';return;}
+      distance=Math.max(0,rail.scrollWidth-viewport.clientWidth);
+      top=parseFloat(getComputedStyle(sticky).top)||92;
+      travel=Math.max(1,distance*1.08);
+      runway.style.height=Math.ceil(sticky.offsetHeight+travel+135)+'px';
+      schedule();
+    };
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',layout,{passive:true});
+    media.addEventListener?.('change',layout);document.fonts?.ready.then(layout);layout();
+  }
   const cost=document.getElementById('calc-cost'),profit=document.getElementById('calc-profit'),result=document.getElementById('calc-result'),unit=document.getElementById('calc-unit'),explain=document.getElementById('calc-explain');
   if(cost&&profit&&result&&unit&&explain){const fmt=new Intl.NumberFormat('ru-RU');const buttons=[...document.querySelectorAll('[data-cost]')];function update(){const c=cost.valueAsNumber,p=profit.valueAsNumber;buttons.forEach(b=>{const active=Number(b.dataset.cost)===c;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});if(!(c>0&&p>0&&Number.isFinite(c)&&Number.isFinite(p))){result.textContent='—';unit.textContent='Введите положительные суммы';explain.textContent='Укажите стоимость проекта и прибыль с заказа.';return;}const n=Math.ceil(c/p);result.textContent=fmt.format(n);unit.textContent=n%100>=11&&n%100<=14?'дополнительных заказов':n%10===1?'дополнительный заказ':n%10>=2&&n%10<=4?'дополнительных заказа':'дополнительных заказов';explain.textContent=`${fmt.format(c)} ₽ ÷ ${fmt.format(p)} ₽, округление вверх`;}
     cost.addEventListener('input',update);profit.addEventListener('input',update);buttons.forEach(b=>b.addEventListener('click',()=>{cost.value=b.dataset.cost;update();}));update();}
 })();
+

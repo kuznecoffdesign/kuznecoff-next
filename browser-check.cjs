@@ -39,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
           await page.locator('[data-story-step="'+key+'"]').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-innerHeight*.20,behavior:'instant'}));
           await page.locator('.story-frame.is-current[data-story-visual="'+key+'"]').waitFor({state:'visible'});
           assert.equal(await page.locator('.story-frame.is-current').count(),1);
-          const img=page.locator('.story-frame.is-current img');assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true);
+          for(const img of await page.locator('.story-frame.is-current img').all())assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true);
           const pos=await page.locator('.story-sticky').evaluate(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,vh:innerHeight}));
           assert.ok(pos.top>=72&&pos.bottom<=pos.vh+1,'Sticky visual fits in viewport: '+JSON.stringify(pos));
         }
@@ -47,6 +47,23 @@ const server=http.createServer(async(req,res)=>{
         assert.equal(await page.locator('.story-step>.story-visual:visible').count(),3);
         for(const img of await page.locator('.story-step>.story-visual img').all()){await img.scrollIntoViewIfNeeded();assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true)}
       }
+      assert.equal(await page.locator('.process-rail li').count(),5);
+      assert.equal(await page.locator('.process-runway.is-enhanced').count(),enhanced?1:0);
+      if(enhanced){
+        const runway=page.locator('.process-runway');
+        await runway.evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY,behavior:'instant'}));
+        await page.getByText('01 / 05',{exact:true}).waitFor({state:'visible'});
+        await runway.evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY+el.offsetHeight-el.querySelector('.process-sticky').offsetHeight-50,behavior:'instant'}));
+        await page.getByText('05 / 05',{exact:true}).waitFor({state:'visible'});
+        const last=await page.locator('.process-rail li:last-child').evaluate(el=>({right:el.getBoundingClientRect().right,window:el.closest('.process-window').getBoundingClientRect().right}));
+        assert.ok(last.right<=last.window+2,'Final card fully visible');
+        await runway.evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-140,behavior:'instant'}));
+        await page.getByText('01 / 05',{exact:true}).waitFor({state:'visible'});
+      }else{
+        assert.equal(await page.locator('.process-rail li:visible').count(),5);
+      }
+      for(const img of await page.locator('.deliver-grid-v5 img').all()){await img.scrollIntoViewIfNeeded();assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),true)}
+      assert.ok((await page.locator('h1').textContent()).includes('с\u00a0сайта'));
       if(options.javaScriptEnabled!==false){
         await page.locator('[data-filter="maps"]').click();assert.equal(await page.locator('[data-categories]:visible').count(),6);
         await page.locator('[data-filter="all"]').click();assert.equal(await page.locator('[data-categories]:visible').count(),8);
@@ -58,3 +75,4 @@ const server=http.createServer(async(req,res)=>{
     }
   }finally{if(browser)await browser.close();server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
